@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recorrido 5K 2026 – mapa y datos</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--c:#00aa00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1d1f}
+#map{position:absolute;top:0;left:0;right:0;bottom:190px}
+.card{background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#panel{position:absolute;top:12px;left:56px;z-index:1000;padding:14px 16px;width:290px;max-height:calc(100% - 214px);overflow:auto}
+#panel h1{font-size:18px;margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.03em}
+.row{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,label.btn{border:1px solid #ccc;background:#f7f7f7;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;font-family:inherit}
+button:hover,label.btn:hover{background:#eee}
+input[type=color]{width:32px;height:30px;border:1px solid #ccc;border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 3px;text-align:right;border-bottom:1px solid #eee}th{color:#666;font-weight:600}td:first-child,th:first-child{text-align:left}
+tr:hover td{background:#f3faf3;cursor:pointer}
+.up{color:#c0392b}.down{color:#1f6feb}
+#profileBox{position:absolute;left:0;right:0;bottom:0;height:190px;padding:10px 16px 8px;border-top:1px solid #ddd;background:#fff;z-index:1000}
+#profileBox .head{display:flex;justify-content:space-between;font-size:13px;color:#444;height:20px}
+#readout{font-variant-numeric:tabular-nums}
+#prof{width:100%;height:150px;display:block;cursor:crosshair}
+.km{background:#fff;border:2px solid var(--c);border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font-weight:700;font-size:12px;color:var(--c)}
+.flag{font-size:22px;line-height:22px}
+.poi{position:absolute;bottom:8px;left:8px;white-space:nowrap;background:#fff;border:2px solid #f39c12;border-radius:14px;padding:3px 9px 3px 6px;font-size:12px;font-weight:700;color:#8a4b00;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.poi.l{left:auto;right:8px}
+.poilist{margin-top:12px;font-size:13px}.poilist div{display:flex;align-items:center;gap:6px;cursor:pointer;padding:3px 0}.poilist div:hover{color:#c77800}
+.dot{width:16px;height:16px;border-radius:50%;background:#1f6feb;border:3px solid #fff;box-shadow:0 0 0 2px #1f6feb}
+#drop{position:absolute;inset:0;z-index:3000;background:rgba(0,120,60,.25);border:4px dashed #00aa00;display:none;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#064}
+.hint{font-size:11px;color:#777;margin-top:8px}
+#status{font-size:12px;color:#a15c00;margin-top:6px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px}.phead h1{margin:0 0 10px}
+#toggle,#mini,#play2{display:none}.pbtns{display:flex;gap:6px}
+@media (max-width:640px){
+  html,body{height:100%;overflow:hidden}
+  #map{bottom:118px}
+  .leaflet-control-zoom{display:none}
+  #panel{top:8px;left:8px;right:64px;width:auto;padding:10px 12px;max-height:calc(100% - 140px);border-radius:14px}
+  .phead h1{font-size:16px;margin:0}
+  #play2{display:block;padding:5px 10px;font-size:13px}
+  #toggle{display:block;padding:5px 10px;font-size:13px;white-space:nowrap;flex-shrink:0}
+  #mini{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:4px;color:#333;font-variant-numeric:tabular-nums}
+  #mini b{font-weight:700}
+  #panel:not(.open) .more{display:none}
+  #panel.open .more{display:block}
+  #panel.open #mini{display:none}
+  .grid{gap:8px 12px;margin-top:10px}.stat b{font-size:16px}
+  #profileBox{height:118px;padding:6px 10px 4px}
+  #profileBox .head{font-size:11px;height:16px}
+  #profileBox .head b{display:none}
+  #prof{height:96px}
+  .leaflet-control-scale{display:none}
+}
+</style></head><body>
+<div id="map"></div>
+<div id="drop">Suelta aquí el archivo GPX / KML / KMZ</div>
+<div id="panel" class="card">
+  <div class="phead"><h1 id="title">5k 2026</h1><span class="pbtns"><button id="play2" aria-label="Recorrer">▶</button><button id="toggle" aria-label="Mostrar datos">Datos ▾</button></span></div>
+  <div id="mini"></div>
+  <div class="more">
+  <div class="grid">
+    <div class="stat"><b id="sDist">–</b><span>Distancia</span></div>
+    <div class="stat"><b id="sType">–</b><span>Tipo</span></div>
+    <div class="stat"><b id="sUp" class="up">–</b><span>Desnivel +</span></div>
+    <div class="stat"><b id="sDown" class="down">–</b><span>Desnivel −</span></div>
+    <div class="stat"><b id="sMax">–</b><span>Altitud máx.</span></div>
+    <div class="stat"><b id="sMin">–</b><span>Altitud mín.</span></div>
+    <div class="stat"><b id="sSlope" class="up">–</b><span>Subida máx.</span></div>
+    <div class="stat"><b id="sSlopeDn" class="down">–</b><span>Bajada máx.</span></div>
+  </div>
+  <div class="row">
+    <button id="play">▶ Recorrer</button>
+    <button id="fit">Centrar</button>
+    <input type="color" id="color" value="#00aa00" title="Color de la ruta">
+    <label class="btn">📂 Abrir archivo<input type="file" id="file" accept=".gpx,.kml,.kmz" hidden></label>
+  </div>
+  <div id="pois" class="poilist"></div>
+  <div id="status"></div>
+  <details open><summary>Parciales por kilómetro</summary>
+    <table><thead><tr><th>Km</th><th>Alt.</th><th>+</th><th>−</th><th>Pend.</th></tr></thead><tbody id="splits"></tbody></table>
+  </details>
+  <div class="hint">Altitud: modelo digital del terreno (EU-DEM 25 m). Arrastra un GPX/KML/KMZ al mapa para ver otro recorrido.</div>
+  </div>
+</div>
+<div id="profileBox">
+  <div class="head"><b>Perfil de elevación</b><span id="readout">Toca o pasa el ratón por el perfil o la ruta</span></div>
+  <svg id="prof"></svg>
+</div>
+<script>
+const INITIAL_ROUTE = [[41.102498,1.1507687],[41.1019711,1.1510691],[41.1019377,1.1511299],[41.1019501,1.151295],[41.1019671,1.1514148],[41.1019542,1.1514336],[41.1017599,1.1514942],[41.1016517,1.1515222],[41.1015444,1.1515453],[41.1012677,1.1515946],[41.1009834,1.1516241],[41.1008652,1.1516295],[41.1007502,1.1516275],[41.1007046,1.1516198],[41.1006552,1.1516055],[41.100598,1.1515759],[41.1005384,1.1515295],[41.1004747,1.151469],[41.1004235,1.1513977],[41.1003669,1.1513529],[41.1002883,1.1513182],[41.1002258,1.1513136],[41.100158,1.1513326],[41.1001027,1.1513672],[41.100046,1.1514261],[41.0999853,1.1514857],[41.0998648,1.1515737],[41.0997877,1.151616],[41.0997089,1.1516468],[41.0995957,1.1516683],[41.0994939,1.1516788],[41.0993239,1.1516977],[41.0989913,1.1517326],[41.0985319,1.1517788],[41.0983176,1.1517984],[41.0981718,1.1518107],[41.0981099,1.1518154],[41.0980044,1.1518245],[41.0979411,1.1518292],[41.0974337,1.1518666],[41.0968432,1.1519083],[41.0962228,1.1519432],[41.0956063,1.1519656],[41.0955456,1.1519693],[41.0954573,1.1519769],[41.0954101,1.1519686],[41.0953284,1.151934],[41.0952747,1.1518864],[41.095201,1.1518371],[41.095094,1.1518158],[41.0950005,1.1518475],[41.0949262,1.1519729],[41.0949376,1.1521483],[41.0950078,1.1522491],[41.0950791,1.1522781],[41.0951492,1.1522613],[41.0952284,1.1522154],[41.0953442,1.1521155],[41.0954167,1.1520823],[41.0954763,1.1520648],[41.0955494,1.1520601],[41.0956467,1.152058],[41.0957486,1.1520552],[41.0958965,1.1520495],[41.0964134,1.1520263],[41.0974936,1.1519605],[41.0981456,1.1519067],[41.0983854,1.1518862],[41.0991813,1.1518074],[41.0996214,1.1517571],[41.0997431,1.1517429],[41.0998206,1.1517558],[41.0999075,1.1517886],[41.0999826,1.1518315],[41.1000508,1.1519068],[41.1001049,1.1519732],[41.1001921,1.1520204],[41.1002911,1.1520193],[41.1004279,1.1519401],[41.1005264,1.1518704],[41.100613,1.1518244],[41.1007007,1.1517949],[41.1012162,1.151763],[41.1013286,1.1517474],[41.1015007,1.1517155],[41.1018925,1.1516234],[41.1021789,1.1515303],[41.1026431,1.1513538],[41.102848,1.1512644],[41.1029634,1.1512218],[41.1030285,1.1512114],[41.1031206,1.1512108],[41.1031942,1.1512261],[41.1032546,1.1512523],[41.1033286,1.1512898],[41.1034103,1.1513033],[41.1034793,1.1512837],[41.1035838,1.1512045],[41.1036445,1.1511085],[41.1037763,1.1509151],[41.1038846,1.1508189],[41.1039657,1.1507744],[41.1041489,1.1506932],[41.1043128,1.1506138],[41.1046951,1.1504253],[41.1047943,1.1503824],[41.1048387,1.1503908],[41.1049096,1.1503976],[41.1049748,1.1503493],[41.1049963,1.1503029],[41.1050045,1.1502242],[41.1049804,1.1501591],[41.1049273,1.1501127],[41.1048833,1.1500607],[41.1048268,1.1499718],[41.1046538,1.1493478],[41.1045653,1.1490376],[41.1043306,1.1482186],[41.104284,1.1480332],[41.1042507,1.1478482],[41.1042158,1.1476197],[41.1041883,1.1473508],[41.1041768,1.1471016],[41.1041762,1.1470584],[41.104178,1.1466776],[41.1041947,1.1464619],[41.1042172,1.1462558],[41.1042579,1.1460017],[41.1042949,1.14582],[41.1043431,1.1456229],[41.104403,1.1454143],[41.1044218,1.1453607],[41.1044478,1.1452873],[41.104503,1.1452301],[41.10456,1.1452333],[41.1046098,1.1452063],[41.1046334,1.1451911],[41.1046679,1.1451453],[41.1046915,1.1450847],[41.1047005,1.1450111],[41.1046915,1.1449462],[41.1046695,1.1448835],[41.1046557,1.1448532],[41.1046547,1.1448246],[41.1046758,1.1447474],[41.1053754,1.1433916],[41.106005,1.1421867],[41.106078,1.1420531],[41.1061124,1.1420134],[41.1061479,1.1419954],[41.1061653,1.1419474],[41.1061853,1.1418393],[41.1064389,1.1413586],[41.1065497,1.14115],[41.1066295,1.1409928],[41.1067025,1.1408504],[41.1068095,1.1406426],[41.106943,1.1404414],[41.1070188,1.1403354],[41.1071001,1.1402377],[41.1073012,1.1400348],[41.1073787,1.1399936],[41.1074149,1.1400445],[41.1074506,1.1400752],[41.1075102,1.1400985],[41.1075359,1.1401066],[41.1076026,1.1401098],[41.1076507,1.1401232],[41.1077278,1.1403071],[41.1077289,1.1403099],[41.1078031,1.1404855],[41.1079146,1.1408474],[41.1079546,1.141009],[41.107984,1.1413186],[41.1079896,1.1423519],[41.1080419,1.1423526],[41.1080273,1.1414841],[41.108017,1.1413363],[41.1080054,1.1411607],[41.1079842,1.1410078],[41.1079168,1.1407249],[41.1078756,1.1405967],[41.1078287,1.1404531],[41.1077556,1.1402755],[41.1076868,1.1401079],[41.1076453,1.1400527],[41.1075899,1.1400447],[41.1075093,1.1400312],[41.1074557,1.1399914],[41.1073937,1.1399504],[41.1073491,1.1399534],[41.1072387,1.1400509],[41.1070896,1.1401961],[41.1069849,1.1403242],[41.1069211,1.1404125],[41.1068506,1.1405075],[41.106773,1.1406483],[41.1067055,1.1407718],[41.1065551,1.1410605],[41.1064812,1.1412012],[41.1063825,1.1413982],[41.1062936,1.1415694],[41.1062127,1.1417229],[41.1061595,1.1418179],[41.1061319,1.1418681],[41.106096,1.1418818],[41.1060593,1.1419325],[41.1060648,1.1419946],[41.1056916,1.1427181],[41.1055148,1.1430616],[41.1053505,1.1433736],[41.1052523,1.1435636],[41.1051822,1.1437042],[41.1050952,1.143868],[41.1050295,1.1439896],[41.1049551,1.1441295],[41.1048479,1.1443403],[41.1047205,1.1445883],[41.1046515,1.144716],[41.1046201,1.1447732],[41.1045234,1.1447906],[41.1044731,1.1448071],[41.1044117,1.1448626],[41.1043655,1.1449671],[41.1043792,1.1451006],[41.1044263,1.1451899],[41.1044263,1.1452532],[41.104389,1.1453556],[41.1043577,1.1454649],[41.104314,1.1456115],[41.104278,1.145765],[41.1042486,1.1459115],[41.10423,1.1459994],[41.1042104,1.1461],[41.1041863,1.1462362],[41.1041658,1.1464068],[41.1041508,1.1466011],[41.1041456,1.146797],[41.1041392,1.147046],[41.1041483,1.1472012],[41.1041602,1.1474155],[41.1041838,1.1475785],[41.1042073,1.1477615],[41.1042473,1.1479895],[41.1043028,1.1482202],[41.104379,1.148509],[41.1044583,1.1487891],[41.1045511,1.1491065],[41.1045892,1.1492488],[41.1046382,1.1494154],[41.1046834,1.1495659],[41.1047337,1.1497454],[41.104784,1.1499258],[41.1048102,1.1500333],[41.1048013,1.1500953],[41.1047761,1.1501568],[41.1047395,1.1502392],[41.1046562,1.1503017],[41.1045823,1.1503361],[41.1045242,1.150372],[41.1044193,1.1504206],[41.1043135,1.1504686],[41.1041017,1.1505581],[41.1039536,1.1506317],[41.1038285,1.1506881],[41.1036965,1.150682],[41.1035699,1.1506521],[41.1034308,1.1505846],[41.1033044,1.1506098],[41.1032117,1.1506849],[41.1031131,1.1508671],[41.1030662,1.1509389],[41.1029932,1.1510174],[41.1028054,1.1511036],[41.1025974,1.1511894],[41.1024132,1.1512737],[41.1020224,1.1514109],[41.1019889,1.1513876],[41.1019793,1.1512934],[41.1019697,1.1511629],[41.1019786,1.151097],[41.1025107,1.1508079]];
+const INITIAL_PROFILE = [[41.102498,1.1507687,0,31.9],[41.1023327,1.1508629,20,32.1],[41.1021675,1.1509571,40,32.2],[41.1020022,1.1510514,60,32.2],[41.1019466,1.1512478,80,31.4],[41.101922,1.1514437,100,30.5],[41.1017468,1.1514976,120,30.6],[41.1015698,1.1515398,140,30.7],[41.1013916,1.1515725,160,30.8],[41.101213,1.1516003,180,30.9],[41.1010337,1.1516189,200,30.8],[41.1008541,1.1516293,220,30.8],[41.1006753,1.1516113,240,31.0],[41.100515,1.1515072,260,31.3],[41.1003753,1.1513595,280,31.6],[41.1002017,1.1513204,300,32.0],[41.1000443,1.1514278,320,32.4],[41.099892,1.1515538,340,32.7],[41.099725,1.1516405,360,32.8],[41.0995471,1.1516733,380,32.7],[41.0993679,1.1516928,400,32.6],[41.0991886,1.1517119,420,32.5],[41.0990093,1.1517307,440,32.5],[41.0988299,1.1517488,460,32.6],[41.0986506,1.1517669,480,32.7],[41.0984712,1.1517844,500,32.9],[41.0982918,1.1518006,520,33.0],[41.0981122,1.1518152,540,33.0],[41.0979327,1.1518298,560,32.8],[41.0977531,1.1518431,580,32.6],[41.0975735,1.1518563,600,32.5],[41.0973939,1.1518694,620,32.4],[41.0972143,1.1518821,640,32.6],[41.0970347,1.1518948,660,32.8],[41.0968551,1.1519075,680,32.9],[41.0966754,1.1519177,700,33.0],[41.0964957,1.1519278,720,33.1],[41.096316,1.151938,740,32.9],[41.0961363,1.1519463,760,32.8],[41.0959565,1.1519529,780,32.6],[41.0957767,1.1519594,800,32.5],[41.0955969,1.1519662,820,32.5],[41.0954176,1.1519699,840,32.5],[41.0952551,1.1518733,860,32.2],[41.0950832,1.1518194,880,32.1],[41.0949421,1.151946,900,32.6],[41.0949521,1.1521692,920,33.4],[41.095102,1.1522726,940,33.7],[41.0952665,1.1521825,960,33.3],[41.095427,1.1520793,980,32.9],[41.0956056,1.1520589,1000,32.8],[41.0957854,1.1520538,1020,32.8],[41.0959652,1.1520464,1040,32.9],[41.0961449,1.1520383,1060,33.0],[41.0963247,1.1520303,1080,33.1],[41.0965044,1.1520208,1100,33.3],[41.0966841,1.1520098,1120,33.3],[41.0968638,1.1519989,1140,33.2],[41.0970434,1.1519879,1160,33.1],[41.0972231,1.151977,1180,32.9],[41.0974028,1.151966,1200,32.8],[41.0975824,1.1519532,1220,32.9],[41.0977619,1.1519384,1240,33.1],[41.0979414,1.1519235,1260,33.2],[41.0981209,1.1519087,1280,33.5],[41.0983004,1.1518935,1300,33.4],[41.0984799,1.1518768,1320,33.2],[41.0986592,1.1518591,1340,32.9],[41.0988386,1.1518413,1360,32.6],[41.099018,1.1518236,1380,32.5],[41.0991973,1.1518056,1400,32.5],[41.0993765,1.1517851,1420,32.6],[41.0995557,1.1517646,1440,32.7],[41.0997349,1.1517439,1460,32.8],[41.0999104,1.1517903,1480,32.7],[41.10006,1.1519181,1500,32.2],[41.1002167,1.1520201,1520,31.7],[41.1003877,1.1519634,1540,31.3],[41.100549,1.1518584,1560,31.0],[41.1007212,1.1517936,1580,30.7],[41.1009009,1.1517825,1600,30.6],[41.1010805,1.1517714,1620,30.5],[41.10126,1.1517569,1640,30.5],[41.1014384,1.151727,1660,30.3],[41.1016159,1.1516884,1680,30.1],[41.101793,1.1516468,1700,29.9],[41.1019691,1.1515985,1720,29.8],[41.1021438,1.1515417,1740,29.8],[41.102317,1.1514778,1760,30.0],[41.1024899,1.151412,1780,30.2],[41.1026626,1.1513453,1800,30.4],[41.1028335,1.1512707,1820,30.5],[41.1030079,1.1512147,1840,30.5],[41.1031868,1.1512246,1860,30.5],[41.103358,1.1512947,1880,30.4],[41.1035284,1.1512465,1900,30.4],[41.103659,1.1510872,1920,30.7],[41.1037805,1.1509114,1940,30.9],[41.103935,1.1507912,1960,31.1],[41.1041048,1.1507127,1980,31.2],[41.1042742,1.1506325,2000,31.2],[41.1044429,1.1505497,2020,31.1],[41.1046115,1.1504665,2040,30.9],[41.1047813,1.150388,2060,30.8],[41.1049535,1.1503651,2080,30.7],[41.1049804,1.1501592,2100,30.9],[41.1048464,1.1500026,2120,31.3],[41.1047752,1.1497856,2140,32.0],[41.1047131,1.1495616,2160,32.7],[41.1046509,1.1493376,2180,33.3],[41.1045872,1.1491144,2200,33.6],[41.1045233,1.1488912,2220,33.7],[41.1044594,1.1486681,2240,33.7],[41.1043955,1.148445,2260,33.6],[41.1043315,1.1482219,2280,33.5],[41.104277,1.1479945,2300,33.2],[41.1042375,1.1477617,2320,33.0],[41.1042063,1.1475267,2340,33.0],[41.1041855,1.1472898,2360,33.1],[41.1041762,1.1470514,2380,33.2],[41.1041774,1.1468127,2400,33.6],[41.104186,1.1465746,2420,34.2],[41.1042083,1.1463378,2440,34.9],[41.1042416,1.1461033,2460,35.5],[41.1042844,1.1458716,2480,35.9],[41.104338,1.1456438,2500,36.0],[41.1044013,1.1454203,2520,35.8],[41.1045024,1.1452307,2540,35.3],[41.1046631,1.1451516,2560,34.7],[41.1046848,1.1449272,2580,34.5],[41.1046947,1.1447108,2600,34.5],[41.1047963,1.1445138,2620,34.3],[41.104898,1.1443169,2640,34.4],[41.1049996,1.1441199,2660,34.8],[41.1051012,1.143923,2680,35.4],[41.1052028,1.143726,2700,36.3],[41.1053045,1.1435291,2720,36.9],[41.1054064,1.1433324,2740,37.3],[41.1055088,1.1431362,2760,37.3],[41.1056113,1.1429401,2780,37.4],[41.1057138,1.1427439,2800,37.4],[41.1058163,1.1425478,2820,37.3],[41.1059188,1.1423516,2840,37.2],[41.1060218,1.1421559,2860,36.9],[41.1061482,1.1419947,2880,36.7],[41.1062177,1.1417779,2900,36.5],[41.1063208,1.1415824,2920,36.5],[41.106424,1.1413869,2940,36.7],[41.1065276,1.1411917,2960,37.1],[41.1066287,1.1409943,2980,37.3],[41.10673,1.140797,3000,37.4],[41.1068352,1.1406038,3020,37.2],[41.1069546,1.1404252,3040,37.0],[41.1070829,1.1402583,3060,36.8],[41.1072249,1.1401118,3080,36.8],[41.107379,1.1399941,3100,37.2],[41.1075325,1.1401055,3120,37.6],[41.1076801,1.1401934,3140,38.2],[41.1077677,1.1404018,3160,38.6],[41.1078438,1.1406177,3180,39.1],[41.1079119,1.1408386,3200,39.6],[41.1079602,1.1410677,3220,39.9],[41.1079827,1.1413045,3240,40.1],[41.1079852,1.1415431,3260,40.2],[41.1079865,1.1417818,3280,40.5],[41.1079878,1.1420205,3300,40.9],[41.1079891,1.1422592,3320,41.3],[41.1080406,1.142276,3340,41.4],[41.1080366,1.1420373,3360,41.0],[41.1080326,1.1417987,3380,40.6],[41.1080286,1.14156,3400,40.4],[41.1080161,1.141322,3420,40.2],[41.1079949,1.1410852,3440,40.0],[41.1079478,1.1408552,3460,39.7],[41.1078866,1.140631,3480,39.3],[41.1078125,1.1404137,3500,38.8],[41.1077263,1.1402042,3520,38.4],[41.107607,1.1400472,3540,37.9],[41.1074378,1.1399796,3560,37.4],[41.1072776,1.1400166,3580,36.9],[41.1071313,1.1401554,3600,36.8],[41.1069954,1.1403113,3620,36.9],[41.1068696,1.1404819,3640,37.0],[41.1067605,1.1406712,3660,37.3],[41.1066565,1.1408659,3680,37.3],[41.1065542,1.1410623,3700,37.2],[41.1064523,1.141259,3720,36.9],[41.1063519,1.1414571,3740,36.6],[41.1062494,1.1416532,3760,36.4],[41.1061438,1.1418464,3780,36.5],[41.1060523,1.1420189,3800,36.7],[41.1059507,1.1422159,3820,37.0],[41.1058491,1.1424129,3840,37.2],[41.1057474,1.1426098,3860,37.3],[41.1056459,1.1428069,3880,37.4],[41.1055445,1.143004,3900,37.4],[41.1054419,1.1432001,3920,37.3],[41.105339,1.1433959,3940,37.2],[41.1052376,1.143593,3960,36.7],[41.1051364,1.1437903,3980,36.0],[41.1050321,1.1439848,4000,35.2],[41.1049292,1.1441805,4020,34.6],[41.1048284,1.1443782,4040,34.4],[41.1047271,1.1445755,4060,34.4],[41.1046222,1.1447694,4080,34.8],[41.1044509,1.1448272,4100,35.5],[41.1043711,1.1450213,4120,35.9],[41.1044263,1.1452395,4140,35.7],[41.1043592,1.1454596,4160,36.0],[41.1042971,1.1456835,4180,36.1],[41.1042482,1.1459132,4200,35.9],[41.1042026,1.146144,4220,35.4],[41.1041692,1.1463784,4240,34.7],[41.1041504,1.1466157,4260,34.0],[41.1041441,1.1468543,4280,33.5],[41.1041419,1.1470927,4300,33.1],[41.1041555,1.1473308,4320,32.9],[41.1041821,1.1475665,4340,32.9],[41.1042143,1.1478012,4360,33.0],[41.1042577,1.1480328,4380,33.2],[41.1043132,1.1482598,4400,33.5],[41.1043727,1.1484851,4420,33.6],[41.1044355,1.1487087,4440,33.6],[41.1045,1.1489316,4460,33.5],[41.104564,1.1491546,4480,33.4],[41.1046272,1.1493781,4500,33.1],[41.104693,1.1496002,4520,32.5],[41.1047556,1.149824,4540,31.8],[41.1048078,1.1500502,4560,31.2],[41.1047217,1.1502525,4580,30.8],[41.1045585,1.1503508,4600,30.9],[41.10439,1.1504339,4620,31.1],[41.1042192,1.1505085,4640,31.2],[41.1040487,1.1505844,4660,31.2],[41.1038795,1.1506651,4680,31.2],[41.1037025,1.1506823,4700,31.1],[41.1035274,1.1506315,4720,31.0],[41.1033547,1.1505998,4740,30.9],[41.1031998,1.1507069,4760,30.9],[41.1030926,1.1508985,4780,30.8],[41.1029501,1.1510372,4800,30.8],[41.1027799,1.1511141,4820,30.9],[41.1026081,1.151185,4840,30.9],[41.102438,1.1512624,4860,30.8],[41.1022647,1.1513259,4880,30.7],[41.1020908,1.1513869,4900,30.6],[41.1019793,1.1512938,4920,31.1],[41.1020066,1.1510818,4940,32.1],[41.1021731,1.1509913,4960,32.1],[41.1023395,1.1509009,4980,32.0],[41.102506,1.1508105,5000,31.8],[41.1025107,1.1508079,5000.6,31.8]];   // [lat, lon, distancia_m, altitud_m]
+let POIS = [];   // puntos de interés: {d: distancia_m, name, icon}
+
+const map = L.map('map',{zoomControl:true,zoomSnap:0.25});
+const bases = {
+  'Satélite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'}),
+  'Callejero (OSM)': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}),
+  'Claro (CARTO)': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}),
+  'Oscuro (CARTO)': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}),
+  'Topográfico': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap'})
+};
+bases['Satélite (Esri)'].addTo(map);
+L.control.layers(bases,null,{position:'topright'}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+
+const $=id=>document.getElementById(id);
+let group=L.layerGroup().addTo(map), route=[], prof=[], total=0, line, color='#00aa00', cursor=null, anim=null, animD=0;
+
+/* ---------- utilidades ---------- */
+const fmtKm=m=>(m/1000).toFixed(2)+' km';
+const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
+function dist(a,b){return map.distance(a,b)}
+function resample(pts,step){
+  const cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+dist(pts[i-1],pts[i]));
+  const tot=cum[cum.length-1], out=[]; let i=1;
+  for(let d=0; d<tot; d+=step){ while(i<cum.length-1&&cum[i]<d) i++; const t=Math.min(1,Math.max(0,(d-cum[i-1])/((cum[i]-cum[i-1])||1)));
+    const a=pts[i-1],b=pts[i]; out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,d, a[2]!=null&&b[2]!=null? a[2]+(b[2]-a[2])*t : null]); }
+  const L_=pts[pts.length-1]; out.push([L_[0],L_[1],tot,L_[2]??null]); return out;
+}
+function smooth(arr,w){return arr.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-w);j<=Math.min(arr.length-1,i+w);j++){s+=arr[j];n++}return s/n})}
+function gainLoss(e,th=1){let up=0,dn=0,ref=e[0];for(const v of e){if(v-ref>=th){up+=v-ref;ref=v}else if(ref-v>=th){dn+=ref-v;ref=v}}return [up,dn]}
+function at(d){ // punto del perfil a distancia d (interpolado)
+  let i=prof.findIndex(p=>p[2]>=d); if(i<=0) return prof[0]; const a=prof[i-1],b=prof[i],t=(d-a[2])/((b[2]-a[2])||1);
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,d,a[3]+(b[3]-a[3])*t];
+}
+
+/* ---------- cálculo de datos ---------- */
+let eleS=[], stats={};
+function compute(){
+  total=prof[prof.length-1][2];
+  eleS=smooth(prof.map(p=>p[3]),2);
+  const [up,dn]=gainLoss(eleS);
+  // pendiente máxima en ventanas de ~100 m
+  let maxSl=0,minSl=0; const step=prof[1][2]-prof[0][2]||20, w=Math.max(1,Math.round(100/step));
+  for(let i=0;i+w<prof.length;i++){const s=(eleS[i+w]-eleS[i])/(prof[i+w][2]-prof[i][2])*100; if(s>maxSl) maxSl=s; if(s<minSl) minSl=s}
+  stats={up,dn,max:Math.max(...eleS),min:Math.min(...eleS),maxSl,minSl,loop:dist(route[0],route[route.length-1])<100};
+}
+/* official distance from the 2026 reglament; the drawn trace is approximate */
+const OFFICIAL_DIST='5.00 km';
+const distLabel=()=>route===INITIAL_ROUTE?OFFICIAL_DIST:fmtKm(total);
+function render(){
+  $('sDist').textContent=distLabel();
+  $('mini').innerHTML=`<span><b>${distLabel()}</b></span><span class="up"><b>+${Math.round(stats.up)} m</b></span><span>${Math.round(stats.min)}–${Math.round(stats.max)} m</span>${POIS.length?`<span>💧 ${POIS.length} avit.</span>`:''}`;
+  $('sType').textContent=stats.loop?'Circular':'Lineal';
+  $('sUp').textContent='+'+Math.round(stats.up)+' m';
+  $('sDown').textContent='−'+Math.round(stats.dn)+' m';
+  $('sMax').textContent=Math.round(stats.max)+' m';
+  $('sMin').textContent=Math.round(stats.min)+' m';
+  $('sSlope').textContent='+'+stats.maxSl.toFixed(1)+' %';
+  $('sSlopeDn').textContent='−'+Math.abs(stats.minSl).toFixed(1)+' %';
+  $('pois').innerHTML='';
+  POIS.forEach(o=>{const el=document.createElement('div');const p=at(o.d);el.innerHTML=`<span>${o.icon}</span><b>${o.name}</b><span style="color:#666">· km ${(o.d/1000).toFixed(1)}</span>`;
+    el.onclick=()=>{closeIfMobile();map.setView([p[0],p[1]],17);showAt(o.d)};$('pois').appendChild(el)});
+  // parciales
+  const tb=$('splits'); tb.innerHTML='';
+  for(let k=0;k*1000<total-1;k++){
+    const d0=k*1000,d1=Math.min(total,(k+1)*1000);
+    const idx=prof.map((p,i)=>i).filter(i=>prof[i][2]>=d0-1&&prof[i][2]<=d1+1);
+    const e=idx.map(i=>eleS[i]); const [u,dd]=gainLoss(e,0.5);
+    const sl=(e[e.length-1]-e[0])/(d1-d0)*100;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${d1-d0<999?(d1/1000).toFixed(2):k+1}</td><td>${Math.round(e[e.length-1])} m</td><td class="up">+${Math.round(u)}</td><td class="down">−${Math.round(dd)}</td><td>${sl>0?'+':''}${sl.toFixed(1)}%</td>`;
+    tr.onclick=()=>{closeIfMobile();map.fitBounds(L.latLngBounds(prof.filter(p=>p[2]>=d0&&p[2]<=d1).map(p=>[p[0],p[1]])),{padding:[60,60]});showAt((d0+d1)/2)};
+    tb.appendChild(tr);
+  }
+}
+
+/* ---------- mapa ---------- */
+function drawMap(fit){
+  group.clearLayers(); cursor=null;
+  document.documentElement.style.setProperty('--c',color);
+  L.polyline(route,{color:'#fff',weight:9,opacity:.9}).addTo(group);
+  line=L.polyline(route,{color,weight:5}).addTo(group);
+  const near=e=>{let b=0,bd=Infinity;prof.forEach((p,i)=>{const dd=dist([p[0],p[1]],e.latlng);if(dd<bd){bd=dd;b=i}});showAt(prof[b][2])};
+  line.on('mousemove',near); line.on('click',near);
+  const step= total>15000?1000:250;
+  for(let d=step/2; d<total; d+=step){
+    const a=at(d), b=at(Math.min(d+10,total)), p1=map.project([a[0],a[1]],18), p2=map.project([b[0],b[1]],18);
+    const ang=Math.atan2(p2.y-p1.y,p2.x-p1.x)*180/Math.PI;
+    L.marker([a[0],a[1]],{interactive:false,icon:L.divIcon({className:'',html:`<div style="transform:rotate(${ang}deg);color:#fff;font-size:11px;font-weight:900;line-height:12px;text-shadow:0 0 2px #000">➤</div>`,iconSize:[12,12],iconAnchor:[6,6]})}).addTo(group);
+  }
+  for(let k=1;k*1000<total-50;k++){const p=at(k*1000);
+    L.marker([p[0],p[1]],{icon:L.divIcon({className:'',html:`<div class="km">${k}</div>`,iconSize:[24,24],iconAnchor:[12,12]})})
+     .bindPopup(`<b>Km ${k}</b><br>Altitud: ${Math.round(p[3])} m`).addTo(group);}
+  if(stats.loop) L.marker(route[0],{icon:L.divIcon({className:'flag',html:'🏁',iconSize:[24,24],iconAnchor:[4,22]})}).bindPopup(`<b>Salida / Meta</b><br>Altitud: ${Math.round(prof[0][3])} m`).addTo(group);
+  else { L.circleMarker(route[0],{radius:8,color:'#fff',weight:3,fillColor:'#1a9e3a',fillOpacity:1}).bindPopup('<b>Salida</b>').addTo(group);
+         L.marker(route[route.length-1],{icon:L.divIcon({className:'flag',html:'🏁',iconSize:[24,24],iconAnchor:[4,22]})}).bindPopup('<b>Meta</b>').addTo(group); }
+  POIS.forEach(o=>{const p=at(o.d);
+    L.marker([p[0],p[1]],{zIndexOffset:900,icon:L.divIcon({className:'',html:`<div class="poi ${o.side==='l'?'l':''}">${o.icon} ${o.name}</div>`,iconSize:[0,0],iconAnchor:[0,0]})})
+     .bindPopup(`<b>${o.icon} ${o.name}</b><br>Km ${(o.d/1000).toFixed(1)} · Altitud ${Math.round(p[3])} m`).addTo(group);
+    L.circleMarker([p[0],p[1]],{radius:5,color:'#fff',weight:2,fillColor:'#f39c12',fillOpacity:1,interactive:false}).addTo(group);
+  });
+  if(fit) fitRoute();
+}
+
+/* ---------- perfil (SVG) ---------- */
+const svg=$('prof'); const NS='http://www.w3.org/2000/svg';
+let PX={};
+function drawProfile(){
+  const W=svg.clientWidth,H=svg.clientHeight,ml=40,mr=10,mt=8,mb=20;
+  let lo=Math.min(...eleS),hi=Math.max(...eleS); const pad=Math.max(5,(hi-lo)*.15); lo=Math.floor((lo-pad)/5)*5; hi=Math.ceil((hi+pad)/5)*5;
+  const x=d=>ml+(W-ml-mr)*d/total, y=e=>mt+(H-mt-mb)*(1-(e-lo)/(hi-lo));
+  PX={x,y,ml,mr,W,H,mt,mb,lo,hi};
+  let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".45"/><stop offset="1" stop-color="${color}" stop-opacity=".05"/></linearGradient></defs>`;
+  const ticks=5; for(let i=0;i<=ticks;i++){const e=lo+(hi-lo)*i/ticks; s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(e)}" y2="${y(e)}" stroke="#eee"/><text x="${ml-6}" y="${y(e)+4}" font-size="10" text-anchor="end" fill="#888">${Math.round(e)} m</text>`}
+  const tk=Math.max(1,Math.ceil((total/1000)/((W-ml-mr)/48)));
+  for(let k=0;k*1000<=total;k+=tk){s+=`<line x1="${x(k*1000)}" x2="${x(k*1000)}" y1="${mt}" y2="${H-mb}" stroke="#f2f2f2"/><text x="${x(k*1000)}" y="${H-5}" font-size="10" text-anchor="middle" fill="#888">${k} km</text>`}
+  const pts=prof.map((p,i)=>`${x(p[2]).toFixed(1)},${y(eleS[i]).toFixed(1)}`).join(' ');
+  s+=`<polygon points="${x(0)},${H-mb} ${pts} ${x(total)},${H-mb}" fill="url(#g)"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/>`;
+  POIS.forEach(o=>{const i=prof.findIndex(q=>q[2]>=o.d);const yy=PX.y(eleS[Math.max(0,i)]);s+=`<line x1="${x(o.d)}" x2="${x(o.d)}" y1="${mt+12}" y2="${H-mb}" stroke="#f39c12" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${x(o.d)}" y="${mt+10}" font-size="11" font-weight="700" fill="#8a4b00" text-anchor="middle">${o.icon} ${o.name}</text><circle cx="${x(o.d)}" cy="${yy}" r="4" fill="#f39c12" stroke="#fff" stroke-width="1.5"/>`});
+  s+=`<line id="vl" y1="${mt}" y2="${H-mb}" stroke="#1f6feb" stroke-width="1" visibility="hidden"/><circle id="vc" r="4.5" fill="#1f6feb" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
+  svg.innerHTML=s;
+}
+function showAt(d){
+  const p=at(d); const i=prof.findIndex(q=>q[2]>=d); const e=eleS[Math.max(0,i)];
+  const vl=svg.querySelector('#vl'),vc=svg.querySelector('#vc');
+  if(vl){vl.setAttribute('x1',PX.x(d));vl.setAttribute('x2',PX.x(d));vl.setAttribute('visibility','visible');
+    vc.setAttribute('cx',PX.x(d));vc.setAttribute('cy',PX.y(e));vc.setAttribute('visibility','visible');}
+  const j=Math.max(0,i), w=3, a=Math.max(0,j-w), b=Math.min(prof.length-1,j+w);
+  const sl=(eleS[b]-eleS[a])/((prof[b][2]-prof[a][2])||1)*100;
+  $('readout').textContent=`Km ${(d/1000).toFixed(2)} · Altitud ${Math.round(e)} m · Pendiente ${sl>0?'+':''}${sl.toFixed(1)} %`;
+  if(!cursor) cursor=L.marker([p[0],p[1]],{icon:L.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000,interactive:false}).addTo(group);
+  else cursor.setLatLng([p[0],p[1]]);
+}
+svg.addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect();const d=(e.clientX-r.left-PX.ml)/(PX.W-PX.ml-PX.mr)*total; if(d>=0&&d<=total) showAt(d)});
+svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect();const d=(e.clientX-r.left-PX.ml)/(PX.W-PX.ml-PX.mr)*total; if(d>=0&&d<=total){const p=at(d);map.panTo([p[0],p[1]])}});
+addEventListener('resize',()=>{drawProfile()});
+function profTouch(e){const tch=e.touches[0];if(!tch) return;const r=svg.getBoundingClientRect();const d=(tch.clientX-r.left-PX.ml)/(PX.W-PX.ml-PX.mr)*total;if(d>=0&&d<=total){e.preventDefault();showAt(d);const p=at(d);if(!map.getBounds().pad(-0.1).contains([p[0],p[1]])) map.panTo([p[0],p[1]],{animate:false})}}
+svg.addEventListener('touchstart',profTouch,{passive:false});svg.addEventListener('touchmove',profTouch,{passive:false});
+const isMobile=()=>matchMedia('(max-width:640px)').matches;
+function closeIfMobile(){if(isMobile()){$('panel').classList.remove('open');$('toggle').textContent='Datos ▾'}}
+function fitRoute(){ if(isMobile()){const h=$('panel').offsetHeight; map.fitBounds(line.getBounds(),{paddingTopLeft:[60,h+30],paddingBottomRight:[100,24]});} else map.fitBounds(line.getBounds(),{padding:[40,40]}); }
+$('play2').onclick=()=>{$('play').click();$('play2').textContent=anim?'⏸':'▶'};
+$('toggle').onclick=()=>{const o=$('panel').classList.toggle('open');$('toggle').textContent=o?'Cerrar ▴':'Datos ▾'};
+L.DomEvent.disableClickPropagation($('panel'));L.DomEvent.disableScrollPropagation($('panel'));
+
+function refreshAll(fit){compute();render();drawMap(fit);drawProfile()}
+
+/* ---------- carga de archivos ---------- */
+function parseXML(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  let p=[...doc.getElementsByTagName('trkpt')]; if(!p.length) p=[...doc.getElementsByTagName('rtept')];
+  if(p.length){const n=doc.querySelector('trk > name, rte > name, metadata > name');
+    return {pts:p.map(e=>{const el=e.getElementsByTagName('ele')[0];return [+e.getAttribute('lat'),+e.getAttribute('lon'),el?+el.textContent:null]}),name:n&&n.textContent};}
+  const out=[];
+  [...doc.getElementsByTagName('LineString')].forEach(ls=>{const c=ls.getElementsByTagName('coordinates')[0]; if(!c) return;
+    c.textContent.trim().split(/\s+/).forEach(t=>{const [lon,lat,ele]=t.split(',').map(Number); if(!isNaN(lat)) out.push([lat,lon,isNaN(ele)?null:ele])})});
+  if(!out.length) [...doc.getElementsByTagNameNS('*','coord')].forEach(e=>{const [lon,lat,ele]=e.textContent.trim().split(/\s+/).map(Number);out.push([lat,lon,isNaN(ele)?null:ele])});
+  const pm=doc.querySelector('Placemark > name')||doc.querySelector('Document > name');
+  return {pts:out,name:pm&&pm.textContent};
+}
+async function fetchElevations(samples){
+  const out=[];
+  for(let k=0;k<samples.length;k+=100){
+    const chunk=samples.slice(k,k+100);
+    $('status').textContent=`Obteniendo altitudes… ${Math.min(100,Math.round(k/samples.length*100))} %`;
+    const url=`https://api.open-meteo.com/v1/elevation?latitude=${chunk.map(p=>p[0].toFixed(6)).join(',')}&longitude=${chunk.map(p=>p[1].toFixed(6)).join(',')}`;
+    const r=await fetch(url); const j=await r.json(); if(!j.elevation) throw new Error(j.reason||'sin datos');
+    out.push(...j.elevation);
+  }
+  return out;
+}
+async function loadFile(f){
+  try{
+    $('status').textContent='Leyendo archivo…';
+    let text;
+    if(/\.kmz$/i.test(f.name)){const zip=await JSZip.loadAsync(f);const k=Object.keys(zip.files).find(n=>/\.kml$/i.test(n));if(!k) throw new Error('el KMZ no contiene ningún KML');text=await zip.files[k].async('string');}
+    else text=await f.text();
+    const r=parseXML(text); if(r.pts.length<2) throw new Error('no se encontró ninguna ruta');
+    route=r.pts.map(p=>[p[0],p[1]]);
+    let tot=0; for(let i=1;i<route.length;i++) tot+=dist(route[i-1],route[i]);
+    const samples=resample(r.pts,Math.max(20,tot/600));
+    const hasEle=samples.every(p=>p[3]!=null) && new Set(samples.map(p=>Math.round(p[3]))).size>1;
+    if(hasEle){prof=samples; $('status').textContent='';}
+    else{
+      try{const el=await fetchElevations(samples); prof=samples.map((p,i)=>[p[0],p[1],p[2],el[i]]); $('status').textContent='Altitudes obtenidas del modelo del terreno (Copernicus 90 m).';}
+      catch(e){prof=samples.map(p=>[p[0],p[1],p[2],0]); $('status').textContent='El archivo no trae altitudes y no se pudieron descargar ('+e.message+').';}
+    }
+    POIS=[];
+    $('title').textContent=r.name||f.name.replace(/\.[^.]+$/,'');
+    stopAnim(); refreshAll(true);
+  }catch(e){$('status').textContent='No se pudo leer el archivo: '+e.message}
+}
+$('file').onchange=e=>{if(e.target.files[0]) loadFile(e.target.files[0]); e.target.value=''};
+const drop=$('drop'); let dc=0;
+addEventListener('dragenter',e=>{e.preventDefault();dc++;drop.style.display='flex'});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;drop.style.display='none'}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;drop.style.display='none';const f=e.dataTransfer.files[0];if(f) loadFile(f)});
+
+/* ---------- controles ---------- */
+$('fit').onclick=()=>{closeIfMobile();line&&fitRoute()};
+$('color').oninput=e=>{color=e.target.value;drawMap(false);drawProfile()};
+function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=null}animD=0;$('play').textContent='▶ Recorrer'}
+$('play').onclick=e=>{
+  if(anim){cancelAnimationFrame(anim);anim=null;$('play').textContent='▶ Recorrer';$('play2').textContent='▶';return}
+  if(animD>=total) animD=0;
+  $('play').textContent='⏸ Pausa';$('play2').textContent='⏸'; const dur=20000; let start=null; const d0=animD;
+  const step=ts=>{if(!start) start=ts-d0/total*dur; animD=Math.min((ts-start)/dur*total,total); showAt(animD);
+    if(animD<total) anim=requestAnimationFrame(step); else {anim=null;$('play').textContent='▶ Recorrer';$('play2').textContent='▶'}};
+  anim=requestAnimationFrame(step);
+};
+
+/* ---------- inicio ---------- */
+route=INITIAL_ROUTE; prof=INITIAL_PROFILE; refreshAll(true);
+</script></body></html>

@@ -408,6 +408,21 @@ ul{margin:0;padding:0;list-style:none}
 .rec-map{position:relative;border-radius:var(--r);overflow:hidden;background:#fff;border:1px solid #e6eaf0;aspect-ratio:1134/1153}
 .rec-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:0;transition:opacity .55s var(--ease)}
 .rec-img.active{opacity:1}
+.rec-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:1}
+.rec-map.live .rec-img{opacity:0}
+.rec-actions{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none}
+.rec-actions>*{pointer-events:auto}
+.rec-live,.rec-full{display:inline-flex;align-items:center;gap:8px;font-family:"Archivo";font-weight:800;font-size:14px;line-height:1;padding:13px 18px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;box-shadow:0 6px 20px rgba(12,42,77,.28);transition:transform .2s var(--ease)}
+.rec-live{background:var(--navy);color:#fff}
+.rec-full{background:#fff;color:var(--navy)}
+.rec-live:hover,.rec-full:hover{transform:translateY(-1px)}
+.rec-live svg,.rec-full svg{width:17px;height:17px;flex:none}
+.rec-map.live .rec-live{display:none}
+.rec-map{container-type:inline-size}
+.rec-map.live .rec-actions{left:10px;right:auto;bottom:200px;justify-content:flex-start}
+@container (max-width:640px){.rec-map.live .rec-actions{bottom:128px}}
+.rec-map.live .rec-full{padding:9px 13px;font-size:13px}
+@media(max-width:600px){.rec-actions{gap:6px;bottom:10px}.rec-live,.rec-full{font-size:13px;padding:10px 14px}.rec-live svg,.rec-full svg{width:15px;height:15px}}
 .rec-info h3{font-family:"Archivo";font-weight:800;font-size:22px;color:var(--navy);text-transform:uppercase;margin-bottom:18px}
 .rec-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
 .rec-stat{background:#fff;border:1px solid #e6eaf0;border-radius:12px;padding:16px 12px;text-align:center}
@@ -1185,6 +1200,10 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
             <img decoding="async" loading="lazy" width="1600" height="1626" class="rec-img active" data-mod="21k" src="img/mapa-21k-800.webp" srcset="img/mapa-21k-800.webp 800w, img/mapa-21k-1600.webp 1600w" sizes="(min-width: 900px) 600px, 100vw" data-i18n-alt="rec_alt_21k" alt="Mapa i perfil d'elevació del recorregut de la Mitja Marató 21K: dues voltes al circuit de 10K per Vila-Seca">
             <img decoding="async" loading="lazy" width="1600" height="1626" class="rec-img" data-mod="10k" src="img/mapa-10k-800.webp" srcset="img/mapa-10k-800.webp 800w, img/mapa-10k-1600.webp 1600w" sizes="(min-width: 900px) 600px, 100vw" data-i18n-alt="rec_alt_10k" alt="Mapa i perfil d'elevació del recorregut de la cursa 10K per Vila-Seca">
             <img decoding="async" loading="lazy" width="1600" height="1626" class="rec-img" data-mod="5k" src="img/mapa-5k-800.webp" srcset="img/mapa-5k-800.webp 800w, img/mapa-5k-1600.webp 1600w" sizes="(min-width: 900px) 600px, 100vw" data-i18n-alt="rec_alt_5k" alt="Mapa i perfil d'elevació del recorregut de la cursa 5K per Vila-Seca">
+            <div class="rec-actions">
+              <button type="button" class="rec-live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span data-i18n="rec_live">Veure el recorregut interactiu</span></button>
+              <a class="rec-full" href="/circuits/21k/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span data-i18n="rec_full">Pantalla completa</span></a>
+            </div>
           </div>
           <div class="rec-info">
             <h3 data-rec="title" data-i18n="rec_title_21k">Mitja Marató · 21K</h3>
@@ -1750,6 +1769,9 @@ const I18N = {
   rec_title_21k:["Mitja Marató · 21K","Media Maratón · 21K"],
   rec_title_10k:["Cursa · 10K","Carrera · 10K"],
   rec_title_5k:["Cursa · 5K","Carrera · 5K"],
+  rec_live:["Veure el recorregut interactiu","Ver el recorrido interactivo"],
+  rec_full:["Pantalla completa","Pantalla completa"],
+  rec_frame_t:["Mapa interactiu del recorregut","Mapa interactivo del recorrido"],
   rec_alt_21k:["Mapa i perfil d'elevació del recorregut de la Mitja Marató 21K: dues voltes al circuit de 10K per Vila-Seca","Mapa y perfil de elevación del recorrido de la Media Maratón 21K: dos vueltas al circuito de 10K por Vila-Seca"],
   rec_alt_10k:["Mapa i perfil d'elevació del recorregut de la cursa 10K per Vila-Seca","Mapa y perfil de elevación del recorrido de la carrera 10K por Vila-Seca"],
   rec_alt_5k:["Mapa i perfil d'elevació del recorregut de la cursa 5K per Vila-Seca","Mapa y perfil de elevación del recorrido de la carrera 5K por Vila-Seca"],
@@ -2163,12 +2185,32 @@ function setMod(mod){
   CURMOD = mod;
   $$('.rec-tab').forEach(b=> { const on=b.dataset.mod===mod; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
   $$('.rec-img').forEach(img=> img.classList.toggle('active', img.dataset.mod===mod));
+  unloadLiveMap();
+  const full=$('.rec-full'); if(full) full.href=circuitUrl(mod);
   const d = MOD[mod];
   const set=(k,val)=>{ const el=$('[data-rec="'+k+'"]'); if(el) el.textContent=val; };
   set('dist',d.dist); set('desn',d.desn); set('hora',d.hora);
   updateRecTitle();
 }
 $$('.rec-tab').forEach(b=> b.addEventListener('click', ()=> setMod(b.dataset.mod)));
+/* interactive map: the iframe only exists after the user asks for it */
+function circuitUrl(mod){ return '/circuits/'+mod+'/'; }
+function unloadLiveMap(){
+  const box=$('.rec-map'); if(!box) return;
+  const f=$('.rec-frame',box); if(f) box.removeChild(f);
+  box.classList.remove('live');
+}
+function loadLiveMap(){
+  // touch devices: open full screen so the map never fights the page scroll
+  if(matchMedia('(hover: none) and (pointer: coarse)').matches){ window.open(circuitUrl(CURMOD),'_blank','noopener'); return; }
+  const box=$('.rec-map'); if(!box) return;
+  unloadLiveMap();
+  const f=document.createElement('iframe');
+  f.className='rec-frame'; f.loading='lazy'; f.src=circuitUrl(CURMOD);
+  f.title=I18N.rec_frame_t[LANG==='es'?1:0]+' '+CURMOD.toUpperCase();
+  box.appendChild(f); box.classList.add('live');
+}
+{ const lb=$('.rec-live'); if(lb) lb.addEventListener('click', loadLiveMap); }
 
 /* =========================================================
    9 · WIDGET AGENT IA
