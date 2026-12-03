@@ -1182,15 +1182,15 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
         </div>
         <div class="rec-grid">
           <div class="rec-map">
-            <img decoding="async" loading="lazy" width="1124" height="1160" class="rec-img active" data-mod="21k" src="img/mapa-21k.webp" alt="Mapa del recorregut de la Mitja Marató 21K per Vila-Seca, La Pineda i la costa">
-            <img decoding="async" loading="lazy" width="1122" height="1164" class="rec-img" data-mod="10k" src="img/mapa-10k.webp" alt="Mapa del recorregut de la cursa 10K per Vila-Seca">
-            <img decoding="async" loading="lazy" width="1134" height="1153" class="rec-img" data-mod="5k" src="img/mapa-5k.webp" alt="Mapa del recorregut de la cursa 5K pel nucli de Vila-Seca">
+            <img decoding="async" loading="lazy" width="1600" height="1626" class="rec-img active" data-mod="21k" src="img/mapa-21k-800.webp" srcset="img/mapa-21k-800.webp 800w, img/mapa-21k-1600.webp 1600w" sizes="(min-width: 900px) 600px, 100vw" data-i18n-alt="rec_alt_21k" alt="Mapa i perfil d'elevació del recorregut de la Mitja Marató 21K: dues voltes al circuit de 10K per Vila-Seca">
+            <img decoding="async" loading="lazy" width="1600" height="1626" class="rec-img" data-mod="10k" src="img/mapa-10k-800.webp" srcset="img/mapa-10k-800.webp 800w, img/mapa-10k-1600.webp 1600w" sizes="(min-width: 900px) 600px, 100vw" data-i18n-alt="rec_alt_10k" alt="Mapa i perfil d'elevació del recorregut de la cursa 10K per Vila-Seca">
+            <img decoding="async" loading="lazy" width="1600" height="1626" class="rec-img" data-mod="5k" src="img/mapa-5k-800.webp" srcset="img/mapa-5k-800.webp 800w, img/mapa-5k-1600.webp 1600w" sizes="(min-width: 900px) 600px, 100vw" data-i18n-alt="rec_alt_5k" alt="Mapa i perfil d'elevació del recorregut de la cursa 5K per Vila-Seca">
           </div>
           <div class="rec-info">
             <h3 data-rec="title" data-i18n="rec_title_21k">Mitja Marató · 21K</h3>
             <div class="rec-stats">
               <div class="rec-stat"><span class="k" data-i18n="rec_dist_k">Distància</span><b data-rec="dist">21,097 km</b></div>
-              <div class="rec-stat"><span class="k" data-i18n="rec_desn_k">Desnivell</span><b data-rec="desn">115 m</b></div>
+              <div class="rec-stat"><span class="k" data-i18n="rec_desn_k">Desnivell</span><b data-rec="desn">96 m</b></div>
               <div class="rec-stat"><span class="k" data-i18n="rec_hora_k">Sortida</span><b data-rec="hora">09:00 h</b></div>
             </div>
             <div class="rec-note">
@@ -1750,6 +1750,9 @@ const I18N = {
   rec_title_21k:["Mitja Marató · 21K","Media Maratón · 21K"],
   rec_title_10k:["Cursa · 10K","Carrera · 10K"],
   rec_title_5k:["Cursa · 5K","Carrera · 5K"],
+  rec_alt_21k:["Mapa i perfil d'elevació del recorregut de la Mitja Marató 21K: dues voltes al circuit de 10K per Vila-Seca","Mapa y perfil de elevación del recorrido de la Media Maratón 21K: dos vueltas al circuito de 10K por Vila-Seca"],
+  rec_alt_10k:["Mapa i perfil d'elevació del recorregut de la cursa 10K per Vila-Seca","Mapa y perfil de elevación del recorrido de la carrera 10K por Vila-Seca"],
+  rec_alt_5k:["Mapa i perfil d'elevació del recorregut de la cursa 5K per Vila-Seca","Mapa y perfil de elevación del recorrido de la carrera 5K por Vila-Seca"],
   rec_note_1:["Sortida i meta a la Zona 0, Complex Esportiu de Vila-Seca.","Salida y meta en la Zona 0, Complejo Deportivo de Vila-Seca."],
   rec_note_2:["Avituallaments cada 5 km aproximadament.","Avituallamientos cada 5 km aproximadamente."],
   m_cta:["Inscriu-te ara","Inscríbete ahora"],
@@ -1933,6 +1936,10 @@ function applyLang(lang){
   $$('[data-i18n]').forEach(el=>{
     const v = I18N[el.dataset.i18n];
     if(v && v[idx] !== undefined) el.innerHTML = v[idx];
+  });
+  $$('[data-i18n-alt]').forEach(el=>{
+    const v = I18N[el.dataset.i18nAlt];
+    if(v && v[idx] !== undefined) el.alt = v[idx];
   });
   $$('.lang button').forEach(b=>{
     const on = b.dataset.lang === lang;
@@ -2143,9 +2150,9 @@ function animateCount(el){
    8 · RECORREGUT — selector de modalitat
    ========================================================= */
 const MOD = {
-  '21k':{dist:'21,097 km', desn:'115 m', hora:'09:00 h', titleKey:'rec_title_21k'},
-  '10k':{dist:'10 km',     desn:'58 m',  hora:'09:00 h', titleKey:'rec_title_10k'},
-  '5k' :{dist:'5 km',      desn:'16 m',  hora:'09:00 h', titleKey:'rec_title_5k'}
+  '21k':{dist:'21,097 km', desn:'96 m',  hora:'09:00 h', titleKey:'rec_title_21k'},
+  '10k':{dist:'10 km',     desn:'48 m',  hora:'09:00 h', titleKey:'rec_title_10k'},
+  '5k' :{dist:'5 km',      desn:'13 m',  hora:'09:00 h', titleKey:'rec_title_5k'}
 };
 let CURMOD = '21k';
 function updateRecTitle(){
