@@ -237,6 +237,18 @@ ul{margin:0;padding:0;list-style:none}
 .countdown-hero .cd-num{font-size:clamp(30px,7.4vw,64px);letter-spacing:-.04em}
 .countdown-hero .cd-unit{font-size:clamp(9px,1.3vw,13px);margin-top:10px;color:#fff;opacity:.82}
 
+/* RESULTATS — ocupa el lloc del countdown quan <html> té .resultats-on (vegeu RESULTATS_DES_DE) */
+html:not(.resultats-on) .nomes-resultats{display:none!important}
+.resultats-on .cd-wrap>.cd-label,.resultats-on .cd-wrap>.countdown{display:none}
+/* min-height = alçada del countdown (etiqueta + cel·les), perquè el hero no salti */
+.resultats{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(1.6*clamp(11px,1.5vw,13px) + 18px + 2*clamp(14px,2.2vw,24px) + 2px + clamp(30px,7.4vw,64px) + 10px + 1.6*clamp(9px,1.3vw,13px));
+  animation:resultatsIn .9s var(--ease)}
+@keyframes resultatsIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.resultats-k{color:var(--gold);font-family:"Archivo";font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(11px,1.5vw,13px);line-height:1.2}
+.resultats-t{font-weight:800;font-size:clamp(16px,3vw,25px);line-height:1.15;margin:clamp(4px,1vw,10px) 0 clamp(7px,1.8vw,16px);text-wrap:balance}
+.resultats-m{font-size:13.5px;line-height:1.3;color:rgba(255,255,255,.8);font-weight:500;margin-top:clamp(6px,1.4vw,12px)}
+
 .hero-ctas{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:38px;opacity:0;transform:translateY(16px)}
 .hero.play .hero-ctas{animation:fadeUp .9s var(--ease) .9s forwards}
 .btn-hero{padding:clamp(19px,2.4vw,25px) clamp(28px,5vw,54px);font-size:clamp(17px,2.2vw,21px);font-weight:900;letter-spacing:.015em;border-radius:16px;max-width:100%;
@@ -856,6 +868,16 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
           <div class="cd-cell"><span class="cd-num" data-cd="m">00</span><span class="cd-unit" data-i18n="u_min">minuts</span></div>
           <div class="cd-cell"><span class="cd-num" data-cd="s">00</span><span class="cd-unit" data-i18n="u_seg">segons</span></div>
         </div>
+        <!-- substitueix el countdown a partir de RESULTATS_DES_DE -->
+        <div class="resultats nomes-resultats">
+          <p class="resultats-k" data-i18n="res_k">JA DISPONIBLES</p>
+          <h2 class="resultats-t" data-i18n="res_t">Resultats de la V Escardó Mitja Marató</h2>
+          <a class="btn btn-red btn-hero" href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+            <span data-i18n="res_cta">VEURE ELS RESULTATS</span>
+          </a>
+          <p class="resultats-m" data-i18n="res_mod">Classificacions per modalitat: 21K · 10K · 5K</p>
+        </div>
       </div>
 
       <div class="hero-ctas">
@@ -1032,6 +1054,12 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
       <p class="eyebrow" data-i18n="m_eyebrow">L'esdeveniment de l'any</p>
       <h1 data-i18n="m_h">V Escardó Mitja Marató de <span class="nb">Vila-Seca</span></h1>
       <p data-i18n="m_lead">Una cursa amb ànima de poble i nivell de gran ciutat. Accepta el repte pels carrers de Vila-Seca.</p>
+      <div class="nomes-resultats">
+        <a class="ig-mitja-top" href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+          <span data-i18n="res_t">Resultats de la V Escardó Mitja Marató</span>
+        </a>
+      </div>
       <a class="ig-mitja-top" href="https://www.instagram.com/mitja_vilaseca/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
         <span data-i18n="m_ig_t">Segueix la Mitja a Instagram</span>
@@ -1652,6 +1680,7 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
         <p data-i18n="f_m1">20 de desembre 2026 · 09:00h</p>
         <p data-i18n="f_m2">Vila-Seca, Tarragona</p>
         <a href="/docs/reglament-2026.pdf" target="_blank" rel="noopener" data-i18n="f_m3">Reglament oficial →</a>
+        <a class="nomes-resultats" href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener" data-i18n="f_res">Resultats</a>
       </div>
       <div class="footer-col">
         <h4 data-i18n="f_contacte">Contacte</h4>
@@ -1696,6 +1725,9 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
 </div>
 
 <script>
+/* === Momento en que el countdown pasa a mostrar los resultados === */
+const RESULTATS_DES_DE = new Date('2026-12-20T10:30:00+01:00');
+
 /* =========================================================
    0 · UTIL
    ========================================================= */
@@ -1873,6 +1905,16 @@ const I18N = {
   f_nav:["Navega","Navega"], f_mitja:["La Mitja","La Media"],
   f_m1:["20 de desembre 2026 · 09:00h","20 de diciembre 2026 · 09:00h"], f_m2:["Vila-Seca, Tarragona","Vila-Seca, Tarragona"],
   f_m3:["Reglament oficial →","Reglamento oficial →"],
+
+  res_k:["JA DISPONIBLES","YA DISPONIBLES"],
+  res_t:["Resultats de la V Escardó Mitja Marató","Resultados de la V Escardó Mitja Marató"],
+  res_cta:["VEURE ELS RESULTATS","VER LOS RESULTADOS"],
+  res_mod:["Classificacions per modalitat: 21K · 10K · 5K","Clasificaciones por modalidad: 21K · 10K · 5K"],
+  f_res:["Resultats","Resultados"],
+  faq_res_q:["On veig els resultats?","¿Dónde veo los resultados?"],
+  faq_res_abans:['Es publicaran el mateix <b>diumenge 20 de desembre</b>, després de la cursa, a <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.','Se publicarán el mismo <b>domingo 20 de diciembre</b>, después de la carrera, en <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.'],
+  faq_res_ara:['Ja els pots consultar, per modalitat, a <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.','Ya puedes consultarlos, por modalidad, en <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.'],
+
   f_contacte:["Contacte","Contacto"], f_loc:["Vila-Seca · Tarragona","Vila-Seca · Tarragona"],
   f_legal:["Tots els drets reservats","Todos los derechos reservados"],
 
@@ -2152,6 +2194,20 @@ function buildTicker(){
 })();
 
 /* =========================================================
+   6.5 · RESULTATS — substitueixen el countdown des de RESULTATS_DES_DE
+   ========================================================= */
+const hiHaResultats = ()=> Date.now() >= RESULTATS_DES_DE.getTime();
+(function(){
+  let timer;
+  function check(){
+    if(!hiHaResultats()) return;
+    document.documentElement.classList.add('resultats-on');
+    clearInterval(timer);
+  }
+  timer=setInterval(check,1000); check();
+})();
+
+/* =========================================================
    7 · COMPTADORS NUMÈRICS
    ========================================================= */
 function fmt(n){ return Math.round(n).toLocaleString('ca-ES'); }
@@ -2226,7 +2282,8 @@ function loadLiveMap(){
         {q:"On recullo el dorsal?", a:"El <b>dissabte 19 de desembre de 17:00 a 20:00h</b> a la pista exterior del Pavelló Municipal, i el <b>diumenge 20 de 7:30 a 8:45h</b> a la Zona 0. Cal portar <b>DNI, NIE o passaport</b>. Cursa Specials + Kids: de 10:45 a 11:45h."},
         {q:"Puc inscriure'm encara?", a:"Sí! Les inscripcions ja estan <b>obertes</b> per a la nova data del <b>20 de desembre</b>. Recorda que <b>no se n'accepten el dia de la cursa</b>."},
         {q:"Com em faig soci?", a:"El <b>primer entrenament és gratis</b>. Vine un <b>dilluns, dimecres o divendres</b>, o escriu-nos a <a href=\""+MAILTO_SOCI.ca+"\"><b>somoscerv@gmail.com</b></a>. \ud83c\udfc3"},
-        {q:"Com puc ser voluntari?", a:"La Mitja funciona gr\u00e0cies als voluntaris! Tens tota la informaci\u00f3 i el formulari per apuntar-t'hi a la p\u00e0gina de <a href=\"#/voluntaris\"><b>Voluntaris</b></a>."}
+        {q:"Com puc ser voluntari?", a:"La Mitja funciona gr\u00e0cies als voluntaris! Tens tota la informaci\u00f3 i el formulari per apuntar-t'hi a la p\u00e0gina de <a href=\"#/voluntaris\"><b>Voluntaris</b></a>."},
+        {q:I18N.faq_res_q[0], get a(){ return I18N[hiHaResultats()?'faq_res_ara':'faq_res_abans'][0]; }}
       ]},
     es:{ greet:"¡Hola! 👋 Soy el asistente del CERV. ¿En qué te puedo ayudar?",
       faqs:[
@@ -2234,7 +2291,8 @@ function loadLiveMap(){
         {q:"¿Dónde recojo el dorsal?", a:"El <b>sábado 19 de diciembre de 17:00 a 20:00h</b> en la pista exterior del Pabellón Municipal, y el <b>domingo 20 de 7:30 a 8:45h</b> en la Zona 0. Es necesario traer <b>DNI, NIE o pasaporte</b>. Cursa Specials + Kids: de 10:45 a 11:45h."},
         {q:"¿Puedo inscribirme todavía?", a:"¡Sí! Las inscripciones ya están <b>abiertas</b> para la nueva fecha del <b>20 de diciembre</b>. Recuerda que <b>no se aceptan el día de la carrera</b>."},
         {q:"¿Cómo me hago socio?", a:"El <b>primer entrenamiento es gratis</b>. Ven un <b>lunes, miércoles o viernes</b>, o escríbenos a <a href=\""+MAILTO_SOCI.es+"\"><b>somoscerv@gmail.com</b></a>. \ud83c\udfc3"},
-        {q:"\u00bfC\u00f3mo puedo ser voluntario?", a:"\u00a1La Mitja funciona gracias a los voluntarios! Tienes toda la informaci\u00f3n y el formulario para apuntarte en la p\u00e1gina de <a href=\"#/voluntaris\"><b>Voluntarios</b></a>."}
+        {q:"\u00bfC\u00f3mo puedo ser voluntario?", a:"\u00a1La Mitja funciona gracias a los voluntarios! Tienes toda la informaci\u00f3n y el formulario para apuntarte en la p\u00e1gina de <a href=\"#/voluntaris\"><b>Voluntarios</b></a>."},
+        {q:I18N.faq_res_q[1], get a(){ return I18N[hiHaResultats()?'faq_res_ara':'faq_res_abans'][1]; }}
       ]}
   };
   const L = ()=> QA[LANG==='es'?'es':'ca'];
