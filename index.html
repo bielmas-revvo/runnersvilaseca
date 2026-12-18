@@ -239,7 +239,8 @@ ul{margin:0;padding:0;list-style:none}
 
 /* RESULTATS — ocupa el lloc del countdown quan <html> té .resultats-on (vegeu RESULTATS_DES_DE) */
 html:not(.resultats-on) .nomes-resultats{display:none!important}
-.resultats-on .cd-wrap>.cd-label,.resultats-on .cd-wrap>.countdown{display:none}
+.resultats-on .cd-wrap>.cd-label,.resultats-on .cd-wrap>.countdown,.resultats-on .mitja-cd,.resultats-on .btn-res-mini{display:none}
+.btn-res-mini{margin-top:18px;padding:13px 18px;font-size:14px;border-radius:10px}
 /* min-height = alçada del countdown (etiqueta + cel·les), perquè el hero no salti */
 .resultats{display:flex;flex-direction:column;align-items:center;justify-content:center;
   min-height:calc(1.6*clamp(11px,1.5vw,13px) + 18px + 2*clamp(14px,2.2vw,24px) + 2px + clamp(30px,7.4vw,64px) + 10px + 1.6*clamp(9px,1.3vw,13px));
@@ -868,6 +869,11 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
           <div class="cd-cell"><span class="cd-num" data-cd="m">00</span><span class="cd-unit" data-i18n="u_min">minuts</span></div>
           <div class="cd-cell"><span class="cd-num" data-cd="s">00</span><span class="cd-unit" data-i18n="u_seg">segons</span></div>
         </div>
+        <!-- accés petit als resultats, només mentre hi ha countdown -->
+        <a class="btn btn-ghost btn-res-mini" href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+          <span data-i18n="res_mini">Consulta de resultats</span>
+        </a>
         <!-- substitueix el countdown a partir de RESULTATS_DES_DE -->
         <div class="resultats nomes-resultats">
           <p class="resultats-k" data-i18n="res_k">JA DISPONIBLES</p>
@@ -1906,6 +1912,7 @@ const I18N = {
   f_m1:["20 de desembre 2026 · 09:00h","20 de diciembre 2026 · 09:00h"], f_m2:["Vila-Seca, Tarragona","Vila-Seca, Tarragona"],
   f_m3:["Reglament oficial →","Reglamento oficial →"],
 
+  res_mini:["Consulta de resultats","Consulta de resultados"],
   res_k:["JA DISPONIBLES","YA DISPONIBLES"],
   res_t:["Resultats de la V Escardó Mitja Marató","Resultados de la V Escardó Mitja Marató"],
   res_cta:["VEURE ELS RESULTATS","VER LOS RESULTADOS"],
