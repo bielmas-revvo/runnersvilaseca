@@ -250,6 +250,24 @@ html:not(.resultats-on) .nomes-resultats{display:none!important}
 .resultats-t{font-weight:800;font-size:clamp(16px,3vw,25px);line-height:1.15;margin:clamp(4px,1vw,10px) 0 clamp(7px,1.8vw,16px);text-wrap:balance}
 .resultats-m{font-size:13.5px;line-height:1.3;color:rgba(255,255,255,.8);font-weight:500;margin-top:clamp(6px,1.4vw,12px)}
 
+/* CTA FOTOS — parella del bloc de resultats, secundari: daurat, mai vermell */
+.fotos-cta{display:grid;grid-template-columns:1fr;max-width:640px;margin:clamp(30px,4.5vw,44px) auto 0;border-radius:18px;overflow:hidden;
+  background:rgba(8,28,51,.72);border:1.5px solid rgba(255,196,46,.38);opacity:0;transform:translateY(16px)}
+.hero.play .fotos-cta{animation:fadeUp .9s var(--ease) .8s forwards}
+.fotos-cta-img{position:relative;margin:0;aspect-ratio:16/9;overflow:hidden;background:var(--navy)}
+.fotos-cta-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.fotos-cta-img::after{content:"";position:absolute;inset:auto 0 0 0;height:56px;background:linear-gradient(0deg,rgba(8,28,51,.8),transparent)}
+.foto-credit{position:absolute;z-index:2;left:12px;bottom:9px;font-size:11px;line-height:1.2;letter-spacing:.02em;color:rgba(255,255,255,.88);font-weight:500}
+.fotos-cta-body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(20px,3vw,30px) clamp(16px,2.6vw,26px)}
+.btn-gold.btn-hero{box-shadow:0 14px 34px rgba(255,196,46,.26),0 2px 6px rgba(8,28,51,.28)}
+.btn-gold.btn-hero:hover{box-shadow:0 22px 50px rgba(255,196,46,.36),0 0 0 1px rgba(255,255,255,.07)}
+.fotos-cta .btn-hero{padding-inline:clamp(22px,3vw,32px);white-space:nowrap}
+@media(min-width:640px){
+  .fotos-cta{grid-template-columns:.82fr 1fr}
+  .fotos-cta-img{aspect-ratio:auto;min-height:250px}
+  .fotos-cta-img img{object-position:60% 40%}
+}
+
 .hero-ctas{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:38px;opacity:0;transform:translateY(16px)}
 .hero.play .hero-ctas{animation:fadeUp .9s var(--ease) .9s forwards}
 .btn-hero{padding:clamp(19px,2.4vw,25px) clamp(28px,5vw,54px);font-size:clamp(17px,2.2vw,21px);font-weight:900;letter-spacing:.015em;border-radius:16px;max-width:100%;
@@ -747,11 +765,26 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
 .vol-crosslink:hover{color:var(--navy-deep);border-color:var(--gold)}
 
 /* =========================================================
+   FOTOS DE LA CURSA
+   ========================================================= */
+#view-fotos .intro-photo img{object-position:36% 40%}
+#view-fotos .foto-credit{left:auto;right:16px;bottom:12px}
+.fotos-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.foto-card{flex:0 1 100%;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid #e6eaf0;border-top:4px solid var(--gold);border-radius:var(--r);padding:28px 26px;box-shadow:var(--shadow-sm)}
+.foto-card h2{font-weight:900;font-size:clamp(30px,4vw,38px);text-transform:uppercase;color:var(--navy)}
+.foto-card .foto-autor{margin-top:10px;font-size:16.5px;font-weight:600;color:#3c4654}
+.foto-card .foto-zona{font-size:14px;color:#5d6975}
+.foto-card .btn-wrap{margin-top:auto;padding-top:24px}
+.fotos-nota{max-width:62ch;margin:38px auto 0;text-align:center;font-size:13.5px;color:#5d6975}
+@media(min-width:640px){.foto-card{flex-basis:calc((100% - 20px)/2)}}
+@media(min-width:980px){.foto-card{flex-basis:calc((100% - 40px)/3)}}
+
+/* =========================================================
    PREFERS-REDUCED-MOTION
    ========================================================= */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  .hero-title .word,.hero-club,.hero-ctas,.cd-wrap,.hero-reminder,.hero-soci-link{opacity:1!important;transform:none!important}
+  .hero-title .word,.hero-club,.hero-ctas,.cd-wrap,.fotos-cta,.hero-reminder,.hero-soci-link{opacity:1!important;transform:none!important}
   .startline span{transform:scaleX(1)!important}
   .reveal{opacity:1!important;transform:none!important}
   .ticker-track{animation:none!important}
@@ -881,6 +914,23 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
             <span data-i18n="res_cta">VEURE ELS RESULTATS</span>
           </a>
           <p class="resultats-m" data-i18n="res_mod">Classificacions per modalitat: 21K · 10K · 5K</p>
+        </div>
+      </div>
+
+      <!-- fotos de la cursa: acompanya els resultats, mateix moment d'aparició -->
+      <div class="fotos-cta nomes-resultats">
+        <figure class="fotos-cta-img">
+          <img decoding="async" loading="lazy" width="1100" height="910" src="img/fotos-celebracio-2026-800.webp" srcset="img/fotos-celebracio-2026-800.webp 800w, img/fotos-celebracio-2026-1100.webp 1100w" sizes="(min-width: 640px) 420px, 100vw" data-i18n-alt="ft_alt_cta" alt="Dos corredors de la V Mitja, ella somrient a càmera i fent el signe de la victòria">
+          <figcaption class="foto-credit" data-i18n="ft_credit">Foto: Lucía Montoro</figcaption>
+        </figure>
+        <div class="fotos-cta-body">
+          <p class="resultats-k" data-i18n="ft_cta_k">FOTOS DE LA CURSA</p>
+          <h2 class="resultats-t" data-i18n="ft_cta_t">Busca't a les fotos</h2>
+          <a class="btn btn-gold btn-hero" href="#/fotos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.5L9 3.5h6L16.5 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.8"/></svg>
+            <span data-i18n="ft_cta_btn">VEURE LES FOTOS</span>
+          </a>
+          <p class="resultats-m" data-i18n="ft_cta_m">5 galeries dels fotògrafs de la cursa</p>
         </div>
       </div>
 
@@ -1057,6 +1107,12 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
         <a class="ig-mitja-top" href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
           <span data-i18n="res_t">Resultats de la V Escardó Mitja Marató</span>
+        </a>
+      </div>
+      <div class="nomes-resultats">
+        <a class="ig-mitja-top" href="#/fotos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.5L9 3.5h6L16.5 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.8"/></svg>
+          <span data-i18n="ft_mitja">Fotos de la cursa</span>
         </a>
       </div>
       <a class="ig-mitja-top" href="https://www.instagram.com/mitja_vilaseca/" target="_blank" rel="noopener">
@@ -1520,6 +1576,53 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
   </section>
 </section>
 
+<!-- ============================== VISTA · FOTOS DE LA CURSA (fora del menú) ============================== -->
+<section class="view" id="view-fotos" data-screen-label="Fotos">
+  <div class="page-intro with-photo">
+    <div class="intro-photo"><img decoding="async" loading="lazy" width="1280" height="604" src="img/fotos-grup-2026-800.webp" srcset="img/fotos-grup-2026-800.webp 800w, img/fotos-grup-2026-1280.webp 1280w" sizes="(max-width: 768px) 250vw, 100vw" data-i18n-alt="ft_alt_grup" alt="Grup nombrós de corredors de la V Mitja somrient i saludant en una avinguda de Vila-Seca"></div>
+    <div class="container">
+      <p class="eyebrow" data-i18n="ft_k">V ESCARDÓ MITJA MARATÓ</p>
+      <h1 data-i18n="ft_h">Les fotos de la cursa</h1>
+      <p data-i18n="ft_lead">Diversos fotògrafs van cobrir la prova. Cada galeria està allotjada a la seva pròpia plataforma, així que l'enllaç obre el seu lloc web.</p>
+    </div>
+    <span class="foto-credit" data-i18n="ft_credit">Foto: Lucía Montoro</span>
+  </div>
+  <section class="sec">
+    <div class="container">
+      <div class="fotos-grid">
+        <article class="foto-card reveal">
+          <h2 id="fotoG1" data-i18n="ft_g1">Galeria 1</h2>
+          <p class="foto-autor" data-i18n="ft_a1">Photo Adventure</p>
+          <div class="btn-wrap"><a class="btn btn-gold" id="fotoB1" aria-labelledby="fotoB1 fotoG1" href="https://photoadventure.cat/ca/eventos/MITJAVILASECA26" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
+        </article>
+        <article class="foto-card reveal d1">
+          <h2 id="fotoG2" data-i18n="ft_g2">Galeria 2</h2>
+          <p class="foto-autor" data-i18n="ft_a2">Lucía Montoro</p>
+          <p class="foto-zona" data-i18n="ft_z2">zona Riera-Correus</p>
+          <div class="btn-wrap"><a class="btn btn-gold" id="fotoB2" aria-labelledby="fotoB2 fotoG2" href="https://drive.google.com/drive/folders/1M3GepLRWvLXJM6N-Mwq-jmirjP091Zqm?usp=drive_link" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
+        </article>
+        <article class="foto-card reveal d2">
+          <h2 id="fotoG3" data-i18n="ft_g3">Galeria 3</h2>
+          <p class="foto-autor" data-i18n="ft_a3">Dani Legaz</p>
+          <div class="btn-wrap"><a class="btn btn-gold" id="fotoB3" aria-labelledby="fotoB3 fotoG3" href="https://danilegazfotografo.com/mitja-marato-2026/" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
+        </article>
+        <article class="foto-card reveal">
+          <h2 id="fotoG4" data-i18n="ft_g4">Galeria 4</h2>
+          <!-- PENDIENTE: nombre del fotógrafo -->
+          <div class="btn-wrap"><a class="btn btn-gold" id="fotoB4" aria-labelledby="fotoB4 fotoG4" href="https://photos.app.goo.gl/YvXzjqard4MTenDd9" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
+        </article>
+        <article class="foto-card reveal d1">
+          <h2 id="fotoG5" data-i18n="ft_g5">Galeria 5</h2>
+          <!-- PENDIENTE: nombre del fotógrafo -->
+          <div class="btn-wrap"><a class="btn btn-gold" id="fotoB5" aria-labelledby="fotoB5 fotoG5" href="https://photos.app.goo.gl/uzVcMHbWUGUQTgUb9" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
+        </article>
+      </div>
+      <p class="fotos-nota" data-i18n="ft_nota">Les fotografies són propietat de cada fotògraf. Les condicions d'ús o compra són les que indica el seu web.</p>
+      <div class="detail-foot"><a class="btn btn-outline-navy" href="#/inici" data-i18n="ft_tornar">Tornar a l'inici</a></div>
+    </div>
+  </section>
+</section>
+
 <!-- ============================== VISTA · FES-TE SOCI ============================== -->
 <section class="view" id="view-soci" data-screen-label="Fes-te soci">
   <section class="sec soci">
@@ -1675,6 +1778,7 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
         <p data-i18n="f_m2">Vila-Seca, Tarragona</p>
         <a href="/docs/reglament-2026.pdf" target="_blank" rel="noopener" data-i18n="f_m3">Reglament oficial →</a>
         <a class="nomes-resultats" href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener" data-i18n="f_res">Resultats</a>
+        <a href="#/fotos" data-i18n="f_fotos">Fotos</a>
       </div>
       <div class="footer-col">
         <h4 data-i18n="f_contacte">Contacte</h4>
@@ -1907,6 +2011,31 @@ const I18N = {
   faq_res_abans:['Es publicaran el mateix <b>diumenge 20 de desembre</b>, després de la cursa, a <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.','Se publicarán el mismo <b>domingo 20 de diciembre</b>, después de la carrera, en <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.'],
   faq_res_ara:['Ja els pots consultar, per modalitat, a <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.','Ya puedes consultarlos, por modalidad, en <a href="https://sportmaniacs.com/c/v-escardo-mitja-marato-de-vila-seca" target="_blank" rel="noopener"><b>Sportmaniacs</b></a>.'],
 
+  ft_cta_k:["FOTOS DE LA CURSA","FOTOS DE LA CARRERA"],
+  ft_cta_t:["Busca't a les fotos","Búscate en las fotos"],
+  ft_cta_btn:["VEURE LES FOTOS","VER LAS FOTOS"],
+  ft_cta_m:["5 galeries dels fotògrafs de la cursa","5 galerías de los fotógrafos de la carrera"],
+  ft_mitja:["Fotos de la cursa","Fotos de la carrera"],
+  f_fotos:["Fotos","Fotos"],
+  ft_credit:["Foto: Lucía Montoro","Foto: Lucía Montoro"],
+  ft_alt_cta:["Dos corredors de la V Mitja, ella somrient a càmera i fent el signe de la victòria","Dos corredores de la V Mitja, ella sonriendo a cámara y haciendo el signo de la victoria"],
+  ft_alt_grup:["Grup nombrós de corredors de la V Mitja somrient i saludant en una avinguda de Vila-Seca","Grupo numeroso de corredores de la V Mitja sonriendo y saludando en una avenida de Vila-Seca"],
+  ft_k:["V ESCARDÓ MITJA MARATÓ","V ESCARDÓ MITJA MARATÓ"],
+  ft_h:["Les fotos de la cursa","Las fotos de la carrera"],
+  ft_lead:["Diversos fotògrafs van cobrir la prova. Cada galeria està allotjada a la seva pròpia plataforma, així que l'enllaç obre el seu lloc web.","Varios fotógrafos cubrieron la prueba. Cada galería está alojada en su propia plataforma, así que el enlace abre su sitio web."],
+  ft_g1:["Galeria 1","Galería 1"],
+  ft_g2:["Galeria 2","Galería 2"],
+  ft_g3:["Galeria 3","Galería 3"],
+  ft_g4:["Galeria 4","Galería 4"],
+  ft_g5:["Galeria 5","Galería 5"],
+  ft_a1:["Photo Adventure","Photo Adventure"], ft_a2:["Lucía Montoro","Lucía Montoro"], ft_a3:["Dani Legaz","Dani Legaz"],
+  ft_z2:["zona Riera-Correus","zona Riera-Correus"],
+  ft_veure:["Veure galeria","Ver galería"],
+  ft_nota:["Les fotografies són propietat de cada fotògraf. Les condicions d'ús o compra són les que indica el seu web.","Las fotografías son propiedad de cada fotógrafo. Las condiciones de uso o compra son las que indica su web."],
+  ft_tornar:["Tornar a l'inici","Volver al inicio"],
+  faq_fotos_q:["On puc veure les fotos?","¿Dónde puedo ver las fotos?"],
+  faq_fotos_a:['Tens les <b>5 galeries</b> dels fotògrafs de la cursa a la pàgina de <a href="#/fotos"><b>Fotos</b></a>.','Tienes las <b>5 galerías</b> de los fotógrafos de la carrera en la página de <a href="#/fotos"><b>Fotos</b></a>.'],
+
   f_contacte:["Contacte","Contacto"], f_loc:["Vila-Seca · Tarragona","Vila-Seca · Tarragona"],
   f_legal:["Tots els drets reservats","Todos los derechos reservados"],
 
@@ -2070,6 +2199,7 @@ const ROUTES = {
   'inici':'view-inici','club':'view-club','la-mitja':'view-mitja',
   'activitats':'view-activitats','nit-a-la-vila':'view-nit','social-run':'view-social',
   'voluntaris':'view-voluntaris',
+  'fotos':'view-fotos', /* fora del menú: s'hi arriba pel CTA de l'inici i enllaços */
   'galeria':'view-galeria','soci':'view-soci','patrocinadors':'view-patro','contacte':'view-contacte'
 };
 /* les fitxes d'activitat mantenen "Activitats" com a menú actiu */
@@ -2274,7 +2404,8 @@ function loadLiveMap(){
         {q:"Puc inscriure'm encara?", a:"No, les inscripcions ja estan <b>tancades</b> i <b>no se n'accepten el dia de la cursa</b>."},
         {q:"Com em faig soci?", a:"El <b>primer entrenament és gratis</b>. Vine un <b>dilluns, dimecres o divendres</b>, o escriu-nos a <a href=\""+MAILTO_SOCI.ca+"\"><b>somoscerv@gmail.com</b></a>. \ud83c\udfc3"},
         {q:"Com puc ser voluntari?", a:"La Mitja funciona gr\u00e0cies als voluntaris! Tens tota la informaci\u00f3 i el formulari per apuntar-t'hi a la p\u00e0gina de <a href=\"#/voluntaris\"><b>Voluntaris</b></a>."},
-        {q:I18N.faq_res_q[0], get a(){ return I18N[hiHaResultats()?'faq_res_ara':'faq_res_abans'][0]; }}
+        {q:I18N.faq_res_q[0], get a(){ return I18N[hiHaResultats()?'faq_res_ara':'faq_res_abans'][0]; }},
+        {q:I18N.faq_fotos_q[0], a:I18N.faq_fotos_a[0]}
       ]},
     es:{ greet:"¡Hola! 👋 Soy el asistente del CERV. ¿En qué te puedo ayudar?",
       faqs:[
@@ -2283,7 +2414,8 @@ function loadLiveMap(){
         {q:"¿Puedo inscribirme todavía?", a:"No, las inscripciones ya están <b>cerradas</b> y <b>no se aceptan el día de la carrera</b>."},
         {q:"¿Cómo me hago socio?", a:"El <b>primer entrenamiento es gratis</b>. Ven un <b>lunes, miércoles o viernes</b>, o escríbenos a <a href=\""+MAILTO_SOCI.es+"\"><b>somoscerv@gmail.com</b></a>. \ud83c\udfc3"},
         {q:"\u00bfC\u00f3mo puedo ser voluntario?", a:"\u00a1La Mitja funciona gracias a los voluntarios! Tienes toda la informaci\u00f3n y el formulario para apuntarte en la p\u00e1gina de <a href=\"#/voluntaris\"><b>Voluntarios</b></a>."},
-        {q:I18N.faq_res_q[1], get a(){ return I18N[hiHaResultats()?'faq_res_ara':'faq_res_abans'][1]; }}
+        {q:I18N.faq_res_q[1], get a(){ return I18N[hiHaResultats()?'faq_res_ara':'faq_res_abans'][1]; }},
+        {q:I18N.faq_fotos_q[1], a:I18N.faq_fotos_a[1]}
       ]}
   };
   const L = ()=> QA[LANG==='es'?'es':'ca'];
