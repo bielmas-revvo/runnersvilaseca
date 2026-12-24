@@ -770,14 +770,13 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
 #view-fotos .intro-photo img{object-position:36% 40%}
 #view-fotos .foto-credit{left:auto;right:16px;bottom:12px}
 .fotos-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
-.foto-card{flex:0 1 100%;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid #e6eaf0;border-top:4px solid var(--gold);border-radius:var(--r);padding:28px 26px;box-shadow:var(--shadow-sm)}
-.foto-card h2{font-weight:900;font-size:clamp(30px,4vw,38px);text-transform:uppercase;color:var(--navy)}
-.foto-card .foto-autor{margin-top:10px;font-size:16.5px;font-weight:600;color:#3c4654}
-.foto-card .foto-zona{font-size:14px;color:#5d6975}
+.foto-card{flex:0 1 100%;min-height:204px;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid #e6eaf0;border-top:4px solid var(--gold);border-radius:var(--r);padding:28px 26px;box-shadow:var(--shadow-sm)}
+.foto-card h2{font-weight:900;font-size:clamp(26px,2.7vw,32px);line-height:1.1;color:var(--navy)}
+.foto-card .foto-zona{margin-top:8px;font-size:14px;line-height:1.5;color:#5d6975}
 .foto-card .btn-wrap{margin-top:auto;padding-top:24px}
 .fotos-nota{max-width:62ch;margin:38px auto 0;text-align:center;font-size:13.5px;color:#5d6975}
 @media(min-width:640px){.foto-card{flex-basis:calc((100% - 20px)/2)}}
-@media(min-width:980px){.foto-card{flex-basis:calc((100% - 40px)/3)}}
+@media(min-width:1024px){.foto-card{flex-basis:calc((100% - 40px)/3)}}
 
 /* =========================================================
    PREFERS-REDUCED-MOTION
@@ -1591,29 +1590,24 @@ a.act-card:hover .act-more{gap:14px;color:var(--red)}
     <div class="container">
       <div class="fotos-grid">
         <article class="foto-card reveal">
-          <h2 id="fotoG1" data-i18n="ft_g1">Galeria 1</h2>
-          <p class="foto-autor" data-i18n="ft_a1">Photo Adventure</p>
+          <h2 id="fotoG1" data-i18n="ft_g1">Photo Adventure</h2>
           <div class="btn-wrap"><a class="btn btn-gold" id="fotoB1" aria-labelledby="fotoB1 fotoG1" href="https://photoadventure.cat/ca/eventos/MITJAVILASECA26" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
         </article>
         <article class="foto-card reveal d1">
-          <h2 id="fotoG2" data-i18n="ft_g2">Galeria 2</h2>
-          <p class="foto-autor" data-i18n="ft_a2">Lucía Montoro</p>
+          <h2 id="fotoG2" data-i18n="ft_g2">Lucía Montoro</h2>
           <p class="foto-zona" data-i18n="ft_z2">zona Riera-Correus</p>
           <div class="btn-wrap"><a class="btn btn-gold" id="fotoB2" aria-labelledby="fotoB2 fotoG2" href="https://drive.google.com/drive/folders/1M3GepLRWvLXJM6N-Mwq-jmirjP091Zqm?usp=drive_link" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
         </article>
         <article class="foto-card reveal d2">
-          <h2 id="fotoG3" data-i18n="ft_g3">Galeria 3</h2>
-          <p class="foto-autor" data-i18n="ft_a3">Dani Legaz</p>
+          <h2 id="fotoG3" data-i18n="ft_g3">Dani Legaz</h2>
           <div class="btn-wrap"><a class="btn btn-gold" id="fotoB3" aria-labelledby="fotoB3 fotoG3" href="https://danilegazfotografo.com/mitja-marato-2026/" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
         </article>
         <article class="foto-card reveal">
-          <h2 id="fotoG4" data-i18n="ft_g4">Galeria 4</h2>
-          <!-- PENDIENTE: nombre del fotógrafo -->
+          <h2 id="fotoG4" data-i18n="ft_g4">norep_foto</h2>
           <div class="btn-wrap"><a class="btn btn-gold" id="fotoB4" aria-labelledby="fotoB4 fotoG4" href="https://photos.app.goo.gl/YvXzjqard4MTenDd9" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
         </article>
         <article class="foto-card reveal d1">
-          <h2 id="fotoG5" data-i18n="ft_g5">Galeria 5</h2>
-          <!-- PENDIENTE: nombre del fotógrafo -->
+          <h2 id="fotoG5" data-i18n="ft_g5">Pablo Rebollar</h2>
           <div class="btn-wrap"><a class="btn btn-gold" id="fotoB5" aria-labelledby="fotoB5 fotoG5" href="https://photos.app.goo.gl/uzVcMHbWUGUQTgUb9" target="_blank" rel="noopener" data-i18n="ft_veure">Veure galeria</a></div>
         </article>
       </div>
@@ -2023,12 +2017,11 @@ const I18N = {
   ft_k:["V ESCARDÓ MITJA MARATÓ","V ESCARDÓ MITJA MARATÓ"],
   ft_h:["Les fotos de la cursa","Las fotos de la carrera"],
   ft_lead:["Diversos fotògrafs van cobrir la prova. Cada galeria està allotjada a la seva pròpia plataforma, així que l'enllaç obre el seu lloc web.","Varios fotógrafos cubrieron la prueba. Cada galería está alojada en su propia plataforma, así que el enlace abre su sitio web."],
-  ft_g1:["Galeria 1","Galería 1"],
-  ft_g2:["Galeria 2","Galería 2"],
-  ft_g3:["Galeria 3","Galería 3"],
-  ft_g4:["Galeria 4","Galería 4"],
-  ft_g5:["Galeria 5","Galería 5"],
-  ft_a1:["Photo Adventure","Photo Adventure"], ft_a2:["Lucía Montoro","Lucía Montoro"], ft_a3:["Dani Legaz","Dani Legaz"],
+  ft_g1:["Photo Adventure","Photo Adventure"],
+  ft_g2:["Lucía Montoro","Lucía Montoro"],
+  ft_g3:["Dani Legaz","Dani Legaz"],
+  ft_g4:["norep_foto","norep_foto"],
+  ft_g5:["Pablo Rebollar","Pablo Rebollar"],
   ft_z2:["zona Riera-Correus","zona Riera-Correus"],
   ft_veure:["Veure galeria","Ver galería"],
   ft_nota:["Les fotografies són propietat de cada fotògraf. Les condicions d'ús o compra són les que indica el seu web.","Las fotografías son propiedad de cada fotógrafo. Las condiciones de uso o compra son las que indica su web."],
